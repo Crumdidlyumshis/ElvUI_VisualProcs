@@ -1051,7 +1051,7 @@ function LBP:isEnabled()
 end
 
 function LBP:Enable()
-	if LBP.isClassSupported and not LBP:isEnabled() and not (LBP.disableOverlay or LBP.disableButtonGlow) then
+	if LBP.isClassSupported and not LBP:isEnabled() and not (LBP.disableOverlay and LBP.disableButtonGlow) then
 		LBP.eventFrame:SetScript("OnEvent", OnEvent)
 
 		LBP.eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
