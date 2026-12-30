@@ -19,6 +19,8 @@ local tinsert, tremove, twipe = table.insert, table.remove, table.wipe
 
 -- WoW APIs
 local CreateFrame = CreateFrame
+local GetSpellInfo = GetSpellInfo
+local IsUsableSpell = IsUsableSpell
 local PlaySoundFile = PlaySoundFile
 local PlayerFrame = PlayerFrame
 local UnitBuff = UnitBuff
@@ -71,8 +73,15 @@ LBP.ExecuteButtonSpells = LBP.ExecuteButtonSpells or {
 	WARRIOR = 5308,
 }
 
+-- These have no visible buff on 3.3.5a, they only become usable
+LBP.ReactiveButtonSpells = LBP.ReactiveButtonSpells or {
+	DEATHKNIGHT = {56815},
+	WARRIOR = {6572, 7384, 34428},
+}
+
 local actionButtons = {}
 local buffs = {}
+local reactives = {}
 local buffGlowSpells = {}
 local spellsOverlayed = {}
 
@@ -120,7 +129,7 @@ function LBP:SetAction(action, spellID)
 						[spellID] = 1
 					}
 
-					if buffs[procID] then
+					if buffs[procID] or reactives[procID] then
 						AddOverlayGlow(spellID)
 					end
 				else
@@ -129,7 +138,7 @@ function LBP:SetAction(action, spellID)
 					if not refCount then
 						glowSpells[spellID] = 1
 
-						if buffs[procID] then
+						if buffs[procID] or reactives[procID] then
 							AddOverlayGlow(spellID)
 						end
 					else
@@ -160,7 +169,7 @@ function LBP:ChangeAction(action, newSpellID)
 						buffGlowSpells[procID] = nil
 					end
 
-					if buffs[procID] then
+					if buffs[procID] or reactives[procID] then
 						RemoveOverlayGlow(spellID)
 					end
 				else
@@ -174,6 +183,16 @@ function LBP:ChangeAction(action, newSpellID)
 end
 
 function LBP:DisableButtonGlows()
+	for spellID in pairs(reactives) do
+		local glowSpells = buffGlowSpells[spellID]
+
+		if glowSpells then
+			for globalID in pairs(glowSpells) do
+				RemoveOverlayGlow(globalID)
+			end
+		end
+	end
+
 	for spellID, hasBuff in pairs(buffs) do
 		if hasBuff then
 			local glowSpells = buffGlowSpells[spellID]
@@ -248,6 +267,20 @@ local function ExecuteUpdate()
 		end
 
 		LBP.executeShown = nil
+	end
+end
+
+local function ReactiveUpdate()
+	for _, spellID in ipairs(LBP.ReactiveButtonSpells[LBP.playerClass]) do
+		local isUsable = IsUsableSpell((GetSpellInfo(spellID)))
+
+		if isUsable and not reactives[spellID] then
+			reactives[spellID] = true
+			BuffGained(spellID)
+		elseif not isUsable and reactives[spellID] then
+			reactives[spellID] = nil
+			BuffLost(spellID, true)
+		end
 	end
 end
 
@@ -343,6 +376,8 @@ local function OnEvent(_, event, unit)
 		end
 
 		ExecuteUpdate()
+	elseif event == "SPELL_UPDATE_USABLE" then
+		ReactiveUpdate()
 	elseif event == "UNIT_HEALTH" and unit == "target" then
 		ExecuteUpdate()
 	elseif event == "UNIT_FACTION" and unit == "target" then
@@ -1060,6 +1095,10 @@ function LBP:Enable()
 		if LBP.ExecuteButtonSpells[LBP.playerClass] then
 			LBP.eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 		end
+
+		if LBP.ReactiveButtonSpells[LBP.playerClass] then
+			LBP.eventFrame:RegisterEvent("SPELL_UPDATE_USABLE")
+		end
 	end
 end
 
@@ -1067,4 +1106,5 @@ function LBP:Disable()
 	LBP.eventFrame:SetScript("OnEvent", nil)
 	LBP.eventFrame:UnregisterAllEvents()
 	twipe(buffs)
+	twipe(reactives)
 end

@@ -46,6 +46,9 @@ LBP_Data.ButtonSpells = {
 		[51411] = 3,
 		[52789] = 3,
 		[53536] = 3,
+
+		-- Rune Strike
+		[56815] = 4,
 	},
 	DRUID = {
 		-- Eclipse (Solar) / Predator's Swiftness
@@ -733,6 +736,8 @@ LBP_Data.ButtonProcs = {
 		{49796, 51124},
 		-- Deathchill / Killing Machine / Freezing Fog
 		{49796, 51124, 59052},
+		-- Rune Strike
+		{56815},
 	},
 	DRUID = {
 		-- Eclipse (Solar) / Predator's Swiftness
