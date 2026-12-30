@@ -1,9 +1,11 @@
 local E, L, V, P, G = unpack(ElvUI)
-
 local LBP = LibStub("LibBlizzardProcs-1.0", true)
-local LAB = LibStub("LibActionButton-1.0-ElvUI")
-local EP = LibStub("LibElvUIPlugin-1.0")
+
 local VP = E:NewModule("VisualProcs", "AceEvent-3.0")
+
+local LAB = E.Libs.LAB
+local EP = E.Libs.EP
+local LCG = E.Libs.CustomGlow
 
 local AddOnName = ...
 
@@ -93,13 +95,13 @@ end
 
 local function OverlayGlowShow(self, spellID)
 	if self:GetSpellId() == spellID then
-		LBP:ShowOverlayGlow(self)
+		LCG.ShowOverlayGlow(self)
 	end
 end
 
 local function OverlayGlowHide(self, spellID)
 	if self:GetSpellId() == spellID then
-		LBP:HideOverlayGlow(self)
+		LCG.HideOverlayGlow(self)
 	end
 end
 
@@ -125,9 +127,9 @@ local function UpdateOverlayGlow(self)
 	end
 
 	if spellID and LBP:IsSpellOverlayed(spellID) then
-		LBP:ShowOverlayGlow(self)
+		LCG.ShowOverlayGlow(self)
 	else
-		LBP:HideOverlayGlow(self)
+		LCG.HideOverlayGlow(self)
 	end
 end
 
@@ -149,7 +151,7 @@ function VP:ToggleTestFrame()
 	if self.overlayFrame.test then
 		LBP:HideAllOverlays(self.overlayFrame)
 
-		local path = LBP.mediaPath .. "overlay\\"
+		local path = LBP.mediaPath .. [[overlay\]]
 		local foundTop, foundLeft
 
 		for _, data in ipairs(LBP_Data.OverlayTextures[LBP.playerClass]) do
@@ -252,7 +254,7 @@ function VP:UpdateState()
 end
 
 function VP:Initialize()
-	LBP.mediaPath = "Interface\\AddOns\\ElvUI_VisualProcs\\LibBlizzardProcs\\textures\\"
+	LBP.mediaPath = [[Interface\AddOns\ElvUI_VisualProcs\LibBlizzardProcs\textures\]]
 
 	self.overlayFrame = CreateFrame("Frame", "ElvUI_VisualProcsOverlay", UIParent)
 	self.overlayFrame:Point("CENTER")

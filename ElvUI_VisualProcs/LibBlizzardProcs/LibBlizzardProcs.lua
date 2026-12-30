@@ -2,8 +2,8 @@ local MAJOR_VERSION = "LibBlizzardProcs-1.0"
 local MINOR_VERSION = 3
 
 if not LibStub then error(MAJOR_VERSION .. " requires LibStub.") end
-local lib = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
-if not lib then return end
+local LBP = LibStub:NewLibrary(MAJOR_VERSION, MINOR_VERSION)
+if not LBP then return end
 
 local LBP_Data = LBP_Data
 if not LBP_Data then error(MAJOR_VERSION .. " requires LBP_Data.") end
@@ -29,43 +29,43 @@ local UnitIsConnected = UnitIsConnected
 local UnitIsEnemy = UnitIsEnemy
 local UnitIsPlayer = UnitIsPlayer
 
-lib.eventFrame = lib.eventFrame or CreateFrame("Frame")
-lib.eventFrame:UnregisterAllEvents()
+LBP.eventFrame = LBP.eventFrame or CreateFrame("Frame")
+LBP.eventFrame:UnregisterAllEvents()
 
-lib.overlayShow = lib.overlayShow or {}
-lib.overlayHide = lib.overlayHide or {}
-lib.overlayGlowShow = lib.overlayGlowShow or {}
-lib.overlayGlowHide = lib.overlayGlowHide or {}
+LBP.overlayShow = LBP.overlayShow or {}
+LBP.overlayHide = LBP.overlayHide or {}
+LBP.overlayGlowShow = LBP.overlayGlowShow or {}
+LBP.overlayGlowHide = LBP.overlayGlowHide or {}
 
 -- Overlay
-lib.overlay = lib.overlay or {}
-lib.overlay.inUse = lib.overlay.inUse or {}
-lib.overlay.unused = lib.overlay.unused or {}
+LBP.overlay = LBP.overlay or {}
+LBP.overlay.inUse = LBP.overlay.inUse or {}
+LBP.overlay.unused = LBP.overlay.unused or {}
 
 -- Overlay Glow
-lib.overlayGlow = lib.overlayGlow or {}
-lib.overlayGlow.unused = lib.overlayGlow.unused or {}
-lib.overlayGlow.num = lib.overlayGlow.num or 0
+LBP.overlayGlow = LBP.overlayGlow or {}
+LBP.overlayGlow.unused = LBP.overlayGlow.unused or {}
+LBP.overlayGlow.num = LBP.overlayGlow.num or 0
 
-lib.event = {
-	["SPELL_ACTIVATION_OVERLAY_SHOW"] = lib.overlayShow,
-	["SPELL_ACTIVATION_OVERLAY_HIDE"] = lib.overlayHide,
-	["SPELL_ACTIVATION_OVERLAY_GLOW_SHOW"] = lib.overlayGlowShow,
-	["SPELL_ACTIVATION_OVERLAY_GLOW_HIDE"] = lib.overlayGlowHide,
+LBP.event = {
+	["SPELL_ACTIVATION_OVERLAY_SHOW"] = LBP.overlayShow,
+	["SPELL_ACTIVATION_OVERLAY_HIDE"] = LBP.overlayHide,
+	["SPELL_ACTIVATION_OVERLAY_GLOW_SHOW"] = LBP.overlayGlowShow,
+	["SPELL_ACTIVATION_OVERLAY_GLOW_HIDE"] = LBP.overlayGlowHide,
 }
 
-lib.callbacks = lib.callbacks or CBH:New(lib)
+LBP.callbacks = LBP.callbacks or CBH:New(LBP)
 
-lib.playerClass = lib.playerClass or select(2, UnitClass("player"))
-lib.isClassSupported = lib.isClassSupported or lib.playerClass and (#LBP_Data.ButtonProcs[lib.playerClass] > 0 or next(LBP_Data.OverlayProcs[lib.playerClass]))
+LBP.playerClass = LBP.playerClass or select(2, UnitClass("player"))
+LBP.isClassSupported = LBP.isClassSupported or LBP.playerClass and (#LBP_Data.ButtonProcs[LBP.playerClass] > 0 or next(LBP_Data.OverlayProcs[LBP.playerClass]))
 
-lib.mediaPath = lib.mediaPath or "Interface\\AddOns\\LibBlizzardProcs\\textures\\"
+LBP.mediaPath = LBP.mediaPath or [[Interface\AddOns\LibBlizzardProcs\textures\]]
 
-lib.disableOverlay = lib.disableOverlay or false
-lib.disableButtonGlow = lib.disableButtonGlow or false
-lib.disableSound = lib.disableSound or false
+LBP.disableOverlay = LBP.disableOverlay or false
+LBP.disableButtonGlow = LBP.disableButtonGlow or false
+LBP.disableSound = LBP.disableSound or false
 
-lib.ExecuteButtonSpells = lib.ExecuteButtonSpells or {
+LBP.ExecuteButtonSpells = LBP.ExecuteButtonSpells or {
 	HUNTER = 61006,
 	PALADIN = 24275,
 	WARRIOR = 5308,
@@ -82,7 +82,7 @@ local function AddOverlayGlow(spellID)
 	if not overlayedCount then
 		spellsOverlayed[spellID] = 1
 
-		for frame, func in pairs(lib.overlayGlowShow) do
+		for frame, func in pairs(LBP.overlayGlowShow) do
 			func(frame, spellID)
 		end
 	else
@@ -97,7 +97,7 @@ local function RemoveOverlayGlow(spellID)
 		if overlayedCount == 1 then
 			spellsOverlayed[spellID] = nil
 
-			for frame, func in pairs(lib.overlayGlowHide) do
+			for frame, func in pairs(LBP.overlayGlowHide) do
 				func(frame, spellID)
 			end
 		else
@@ -106,13 +106,13 @@ local function RemoveOverlayGlow(spellID)
 	end
 end
 
-function lib:SetAction(action, spellID)
+function LBP:SetAction(action, spellID)
 	actionButtons[action] = spellID
 
 	if spellID then
-		local procIdx = LBP_Data.ButtonSpells[lib.playerClass][spellID]
+		local procIdx = LBP_Data.ButtonSpells[LBP.playerClass][spellID]
 		if procIdx then
-			for _, procID in ipairs(LBP_Data.ButtonProcs[lib.playerClass][procIdx]) do
+			for _, procID in ipairs(LBP_Data.ButtonProcs[LBP.playerClass][procIdx]) do
 				local glowSpells = buffGlowSpells[procID]
 
 				if not glowSpells then
@@ -141,15 +141,15 @@ function lib:SetAction(action, spellID)
 	end
 end
 
-function lib:ChangeAction(action, newSpellID)
+function LBP:ChangeAction(action, newSpellID)
 	local spellID = actionButtons[action]
 	if spellID == newSpellID then return end
 
 	if spellID then
-		local procIdx = LBP_Data.ButtonSpells[lib.playerClass][spellID]
+		local procIdx = LBP_Data.ButtonSpells[LBP.playerClass][spellID]
 
 		if procIdx then
-			for _, procID in ipairs(LBP_Data.ButtonProcs[lib.playerClass][procIdx]) do
+			for _, procID in ipairs(LBP_Data.ButtonProcs[LBP.playerClass][procIdx]) do
 				local glowSpells = buffGlowSpells[procID]
 				local refCount = glowSpells[spellID]
 
@@ -170,10 +170,10 @@ function lib:ChangeAction(action, newSpellID)
 		end
 	end
 
-	lib:SetAction(action, newSpellID)
+	LBP:SetAction(action, newSpellID)
 end
 
-function lib:DisableButtonGlows()
+function LBP:DisableButtonGlows()
 	for spellID, hasBuff in pairs(buffs) do
 		if hasBuff then
 			local glowSpells = buffGlowSpells[spellID]
@@ -188,18 +188,18 @@ function lib:DisableButtonGlows()
 end
 
 local function BuffGained(spellID, textureData)
-	if not lib.disableOverlay and textureData and textureData[2] then
-		local texture = lib.mediaPath .. "overlay\\" .. textureData[2]
+	if not LBP.disableOverlay and textureData and textureData[2] then
+		local texture = LBP.mediaPath .. [[overlay\]] .. textureData[2]
 		local positions = textureData[3]
 		local scale = textureData[4]
 		local r, g, b = textureData[5], textureData[6], textureData[7]
 
-		for frame, func in pairs(lib.overlayShow) do
+		for frame, func in pairs(LBP.overlayShow) do
 			func(frame, spellID, texture, positions, scale, r, g, b)
 		end
 	end
 
-	if not lib.disableButtonGlow then
+	if not LBP.disableButtonGlow then
 		local glowSpells = buffGlowSpells[spellID]
 
 		if glowSpells then
@@ -211,13 +211,13 @@ local function BuffGained(spellID, textureData)
 end
 
 local function BuffLost(spellID, noOverlay)
-	if not lib.disableOverlay and not noOverlay then
-		for frame, func in pairs(lib.overlayHide) do
+	if not LBP.disableOverlay and not noOverlay then
+		for frame, func in pairs(LBP.overlayHide) do
 			func(frame, spellID)
 		end
 	end
 
-	if not lib.disableButtonGlow then
+	if not LBP.disableButtonGlow then
 		local glowSpells = buffGlowSpells[spellID]
 
 		if glowSpells then
@@ -237,24 +237,24 @@ local function ExecuteCheckHealth()
 end
 
 local function ExecuteUpdate()
-	if lib.executeValidTarget and ExecuteCheckHealth() then
-		if not lib.executeShown then
-			BuffGained(lib.ExecuteButtonSpells[lib.playerClass])
-			lib.executeShown = true
+	if LBP.executeValidTarget and ExecuteCheckHealth() then
+		if not LBP.executeShown then
+			BuffGained(LBP.ExecuteButtonSpells[LBP.playerClass])
+			LBP.executeShown = true
 		end
-	elseif lib.executeShown then
-		if lib.playerClass ~= "WARRIOR" or not buffs[52437] then
-			BuffLost(lib.ExecuteButtonSpells[lib.playerClass], true)
+	elseif LBP.executeShown then
+		if LBP.playerClass ~= "WARRIOR" or not buffs[52437] then
+			BuffLost(LBP.ExecuteButtonSpells[LBP.playerClass], true)
 		end
 
-		lib.executeShown = nil
+		LBP.executeShown = nil
 	end
 end
 
 local function OnEvent(_, event, unit)
 	if event == "UNIT_AURA" then
 		if unit == PlayerFrame.unit then
-			local overlayProcList = LBP_Data.OverlayProcs[lib.playerClass]
+			local overlayProcList = LBP_Data.OverlayProcs[LBP.playerClass]
 
 			local overlayTextures
 			local _, name, count, spellID
@@ -266,7 +266,7 @@ local function OnEvent(_, event, unit)
 				local textureIndx = overlayProcList[spellID]
 				if textureIndx then
 					if not overlayTextures then
-						overlayTextures = LBP_Data.OverlayTextures[lib.playerClass]
+						overlayTextures = LBP_Data.OverlayTextures[LBP.playerClass]
 					end
 
 					if overlayTextures[textureIndx][1] <= count then
@@ -299,7 +299,7 @@ local function OnEvent(_, event, unit)
 	elseif event == "PLAYER_ENTERING_WORLD" then
 		unit = PlayerFrame.unit
 
-		local overlayProcList = LBP_Data.OverlayProcs[lib.playerClass]
+		local overlayProcList = LBP_Data.OverlayProcs[LBP.playerClass]
 
 		local overlayTextures
 		local _, name, count, spellID
@@ -311,7 +311,7 @@ local function OnEvent(_, event, unit)
 			local textureIndx = overlayProcList[spellID]
 			if textureIndx then
 				if not overlayTextures then
-					overlayTextures = LBP_Data.OverlayTextures[lib.playerClass]
+					overlayTextures = LBP_Data.OverlayTextures[LBP.playerClass]
 				end
 
 				if overlayTextures[textureIndx][1] <= count then
@@ -324,22 +324,22 @@ local function OnEvent(_, event, unit)
 			end
 		end
 
-		lib.eventFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
+		LBP.eventFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
 	elseif event == "PLAYER_TARGET_CHANGED" then
 		if UnitExists("target") then
 			if UnitIsEnemy("target", "player") and (not UnitIsPlayer("target") or UnitIsConnected("target")) then
-				lib.executeValidTarget = true
-				lib.eventFrame:RegisterEvent("UNIT_HEALTH")
+				LBP.executeValidTarget = true
+				LBP.eventFrame:RegisterEvent("UNIT_HEALTH")
 			else
-				lib.executeValidTarget = nil
-				lib.eventFrame:UnregisterEvent("UNIT_HEALTH")
+				LBP.executeValidTarget = nil
+				LBP.eventFrame:UnregisterEvent("UNIT_HEALTH")
 			end
 
-			lib.eventFrame:RegisterEvent("UNIT_FACTION")
+			LBP.eventFrame:RegisterEvent("UNIT_FACTION")
 		else
-			lib.executeValidTarget = nil
-			lib.eventFrame:UnregisterEvent("UNIT_HEALTH")
-			lib.eventFrame:UnregisterEvent("UNIT_FACTION")
+			LBP.executeValidTarget = nil
+			LBP.eventFrame:UnregisterEvent("UNIT_HEALTH")
+			LBP.eventFrame:UnregisterEvent("UNIT_FACTION")
 		end
 
 		ExecuteUpdate()
@@ -350,29 +350,29 @@ local function OnEvent(_, event, unit)
 	end
 end
 
-function lib:RegisterEvent(event, frame, func)
-	local isEvent = lib.event[event]
+function LBP:RegisterEvent(event, frame, func)
+	local isEvent = LBP.event[event]
 	if isEvent then
 		isEvent[frame] = func
 	end
 end
 
-function lib:UnregisterEvent(event, frame)
-	local isEvent = lib.event[event]
+function LBP:UnregisterEvent(event, frame)
+	local isEvent = LBP.event[event]
 	if isEvent then
 		isEvent[frame] = nil
 	end
 end
 
-function lib:IsEventRegistered(event, frame)
-	local isEvent = lib.event[event]
+function LBP:IsEventRegistered(event, frame)
+	local isEvent = LBP.event[event]
 	if isEvent and isEvent[frame] then
 		return true
 	end
 	return false
 end
 
-function lib:IsSpellOverlayed(spellID)
+function LBP:IsSpellOverlayed(spellID)
 	return spellsOverlayed[spellID] and true or false
 end
 
@@ -647,7 +647,7 @@ local function OverlayGlowAnimOutFinished(self)
 	local frame = overlay:GetParent()
 
 	overlay:Hide()
-	tinsert(lib.overlayGlow.unused, overlay)
+	tinsert(LBP.overlayGlow.unused, overlay)
 	frame.__LBGoverlay = nil
 end
 
@@ -707,48 +707,48 @@ local function IsAnimPlaying(self)
 	return self.isPlaying
 end
 
-function lib:CreateOverlayGlow()
-	lib.overlayGlow.num = lib.overlayGlow.num + 1
+function LBP:CreateOverlayGlow()
+	LBP.overlayGlow.num = LBP.overlayGlow.num + 1
 
-	local name = "ButtonGlowOverlay" .. lib.overlayGlow.num
+	local name = "ButtonGlowOverlay" .. LBP.overlayGlow.num
 	local overlay = CreateFrame("Frame", name, UIParent)
 
 	overlay.spark = overlay:CreateTexture(name .. "Spark", "BACKGROUND")
 	overlay.spark:SetPoint("CENTER")
 	overlay.spark:SetAlpha(0)
-	overlay.spark:SetTexture(lib.mediaPath .. "IconAlert")
+	overlay.spark:SetTexture(LBP.mediaPath .. "IconAlert")
 	overlay.spark:SetTexCoord(0.00781250, 0.61718750, 0.00390625, 0.26953125)
 
 	overlay.innerGlow = overlay:CreateTexture(name .. "InnerGlow", "ARTWORK")
 	overlay.innerGlow:SetPoint("CENTER")
 	overlay.innerGlow:SetAlpha(0)
-	overlay.innerGlow:SetTexture(lib.mediaPath .. "IconAlert")
+	overlay.innerGlow:SetTexture(LBP.mediaPath .. "IconAlert")
 	overlay.innerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 
 	overlay.innerGlowOver = overlay:CreateTexture(name .. "InnerGlowOver", "ARTWORK")
 	overlay.innerGlowOver:SetPoint("TOPLEFT", overlay.innerGlow, "TOPLEFT")
 	overlay.innerGlowOver:SetPoint("BOTTOMRIGHT", overlay.innerGlow, "BOTTOMRIGHT")
 	overlay.innerGlowOver:SetAlpha(0)
-	overlay.innerGlowOver:SetTexture(lib.mediaPath .. "IconAlert")
+	overlay.innerGlowOver:SetTexture(LBP.mediaPath .. "IconAlert")
 	overlay.innerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 
 	overlay.outerGlow = overlay:CreateTexture(name .. "OuterGlow", "ARTWORK")
 	overlay.outerGlow:SetPoint("CENTER")
 	overlay.outerGlow:SetAlpha(0)
-	overlay.outerGlow:SetTexture(lib.mediaPath .. "IconAlert")
+	overlay.outerGlow:SetTexture(LBP.mediaPath .. "IconAlert")
 	overlay.outerGlow:SetTexCoord(0.00781250, 0.50781250, 0.27734375, 0.52734375)
 
 	overlay.outerGlowOver = overlay:CreateTexture(name .. "OuterGlowOver", "ARTWORK")
 	overlay.outerGlowOver:SetPoint("TOPLEFT", overlay.outerGlow, "TOPLEFT")
 	overlay.outerGlowOver:SetPoint("BOTTOMRIGHT", overlay.outerGlow, "BOTTOMRIGHT")
 	overlay.outerGlowOver:SetAlpha(0)
-	overlay.outerGlowOver:SetTexture(lib.mediaPath .. "IconAlert")
+	overlay.outerGlowOver:SetTexture(LBP.mediaPath .. "IconAlert")
 	overlay.outerGlowOver:SetTexCoord(0.00781250, 0.50781250, 0.53515625, 0.78515625)
 
 	overlay.ants = overlay:CreateTexture(name .. "Ants", "OVERLAY")
 	overlay.ants:SetPoint("CENTER")
 	overlay.ants:SetAlpha(0)
-	overlay.ants:SetTexture(lib.mediaPath .. "IconAlertAnts")
+	overlay.ants:SetTexture(LBP.mediaPath .. "IconAlertAnts")
 
 	overlay.animIn = overlay:CreateAnimationGroup()
 	CreateScaleAnim(overlay.animIn, "Spark", 1, 0.2, 1.5, 1.5, nil, nil, AnimIn_OnPlay)
@@ -780,27 +780,27 @@ function lib:CreateOverlayGlow()
 	overlay.animOut.isPlaying = false
 	overlay.animOut.IsPlaying = IsAnimPlaying
 
-	lib.callbacks:Fire("OnOverlayGlowCreated", overlay)
+	LBP.callbacks:Fire("OnOverlayGlowCreated", overlay)
 
 	return overlay
 end
 
-function lib:GetOverlayGlow()
-	local overlay = tremove(lib.overlayGlow.unused)
+function LBP:GetOverlayGlow()
+	local overlay = tremove(LBP.overlayGlow.unused)
 	if not overlay then
-		overlay = lib:CreateOverlayGlow()
+		overlay = LBP:CreateOverlayGlow()
 	end
 	return overlay
 end
 
-function lib:ShowOverlayGlow(frame)
+function LBP:ShowOverlayGlow(frame)
 	if frame.__LBGoverlay then
 		if frame.__LBGoverlay.animOut:IsPlaying() then
 			frame.__LBGoverlay.animOut:Stop()
 			frame.__LBGoverlay.animIn:Play()
 		end
 	else
-		local overlay = lib:GetOverlayGlow()
+		local overlay = LBP:GetOverlayGlow()
 		local frameWidth, frameHeight = frame:GetSize()
 
 		overlay:SetParent(frame)
@@ -814,7 +814,7 @@ function lib:ShowOverlayGlow(frame)
 	end
 end
 
-function lib:HideOverlayGlow(frame)
+function LBP:HideOverlayGlow(frame)
 	if frame.__LBGoverlay then
 		if frame.__LBGoverlay.animIn:IsPlaying() then
 			frame.__LBGoverlay.animIn:Stop()
@@ -829,9 +829,9 @@ function lib:HideOverlayGlow(frame)
 end
 
 -- Overlay Functions
-lib.overlay.sizeScale = lib.overlay.sizeScale or 0.8
-lib.overlay.longSide = 256 * lib.overlay.sizeScale
-lib.overlay.shortSide = 128 * lib.overlay.sizeScale
+LBP.overlay.sizeScale = LBP.overlay.sizeScale or 0.8
+LBP.overlay.longSide = 256 * LBP.overlay.sizeScale
+LBP.overlay.shortSide = 128 * LBP.overlay.sizeScale
 
 local complexLocationTable = {
 	["RIGHT (FLIPPED)"] = {
@@ -850,20 +850,20 @@ local complexLocationTable = {
 	}
 }
 
-function lib:ShowAllOverlays(frame, spellID, texturePath, positions, scale, r, g, b)
+function LBP:ShowAllOverlays(frame, spellID, texturePath, positions, scale, r, g, b)
 	positions = upper(positions)
 
 	if complexLocationTable[positions] then
 		for location, info in pairs(complexLocationTable[positions]) do
-			lib:ShowOverlay(frame, spellID, texturePath, location, scale, r, g, b, info.vFlip, info.hFlip)
+			LBP:ShowOverlay(frame, spellID, texturePath, location, scale, r, g, b, info.vFlip, info.hFlip)
 		end
 	else
-		lib:ShowOverlay(frame, spellID, texturePath, positions, scale, r, g, b, false, false)
+		LBP:ShowOverlay(frame, spellID, texturePath, positions, scale, r, g, b, false, false)
 	end
 end
 
-function lib:OverlayPointSize(frame, overlay, scale)
-	local longSide, shortSide = lib.overlay.longSide, lib.overlay.shortSide
+function LBP:OverlayPointSize(frame, overlay, scale)
+	local longSide, shortSide = LBP.overlay.longSide, LBP.overlay.shortSide
 	local position = overlay.position
 	local width, height
 
@@ -901,8 +901,8 @@ function lib:OverlayPointSize(frame, overlay, scale)
 	overlay:SetSize(width * scale, height * scale)
 end
 
-function lib:ShowOverlay(frame, spellID, texturePath, position, scale, r, g, b, vFlip, hFlip)
-	local overlay = lib:GetOverlay(frame, spellID, position)
+function LBP:ShowOverlay(frame, spellID, texturePath, position, scale, r, g, b, vFlip, hFlip)
+	local overlay = LBP:GetOverlay(frame, spellID, position)
 	overlay.spellID = spellID
 	overlay.position = position
 
@@ -917,22 +917,22 @@ function lib:ShowOverlay(frame, spellID, texturePath, position, scale, r, g, b, 
 
 	overlay.texture:SetTexCoord(texLeft, texRight, texTop, texBottom)
 
-	lib:OverlayPointSize(frame, overlay, scale)
+	LBP:OverlayPointSize(frame, overlay, scale)
 
 	overlay.texture:SetTexture(texturePath)
 	overlay.texture:SetVertexColor(r, g, b)
 
 	overlay.animOut:Stop()
 
-	if not lib.disableSound then
-		PlaySoundFile("Sound\\Spells\\ReputationLevelUp.wav", "SFX")
+	if not LBP.disableSound then
+		PlaySoundFile([[Sound\Spells\ReputationLevelUp.wav]], "SFX")
 	end
 
 	overlay:Show()
 end
 
-function lib:GetOverlay(frame, spellID, position)
-	local overlayList = lib.overlay.inUse[spellID]
+function LBP:GetOverlay(frame, spellID, position)
+	local overlayList = LBP.overlay.inUse[spellID]
 	local overlay
 
 	if overlayList then
@@ -944,20 +944,20 @@ function lib:GetOverlay(frame, spellID, position)
 	end
 
 	if not overlay then
-		overlay = lib:GetUnusedOverlay(frame)
+		overlay = LBP:GetUnusedOverlay(frame)
 
 		if overlayList then
 			tinsert(overlayList, overlay)
 		else
-			lib.overlay.inUse[spellID] = {overlay}
+			LBP.overlay.inUse[spellID] = {overlay}
 		end
 	end
 
 	return overlay
 end
 
-function lib:HideOverlays(frame, spellID)
-	local overlayList = lib.overlay.inUse[spellID]
+function LBP:HideOverlays(frame, spellID)
+	local overlayList = LBP.overlay.inUse[spellID]
 
 	if overlayList then
 		for i = 1, #overlayList do
@@ -968,24 +968,24 @@ function lib:HideOverlays(frame, spellID)
 	end
 end
 
-function lib:HideAllOverlays(frame)
-	for spellID in pairs(lib.overlay.inUse) do
-		lib:HideOverlays(frame, spellID)
+function LBP:HideAllOverlays(frame)
+	for spellID in pairs(LBP.overlay.inUse) do
+		LBP:HideOverlays(frame, spellID)
 	end
 end
 
-function lib:DisableOverlays()
-	for _, overlayList in pairs(lib.overlay.inUse) do
+function LBP:DisableOverlays()
+	for _, overlayList in pairs(LBP.overlay.inUse) do
 		for _, overlay in ipairs(overlayList) do
-			lib:HideAllOverlays(overlay)
+			LBP:HideAllOverlays(overlay)
 		end
 	end
 end
 
-function lib:GetUnusedOverlay(frame)
-	local overlay = tremove(lib.overlay.unused, #lib.overlay.unused)
+function LBP:GetUnusedOverlay(frame)
+	local overlay = tremove(LBP.overlay.unused, #LBP.overlay.unused)
 	if not overlay then
-		overlay = lib:CreateOverlay(frame)
+		overlay = LBP:CreateOverlay(frame)
 	end
 	return overlay
 end
@@ -1004,7 +1004,7 @@ local function OverlayTexture_OnFadeOutFinished(animGroup)
 	overlay.pulse:Stop()
 	overlay:Hide()
 
-	local overlayList = lib.overlay.inUse[overlay.spellID]
+	local overlayList = LBP.overlay.inUse[overlay.spellID]
 
 	for i = 1, #overlayList do
 		if overlayList[i] == overlay then
@@ -1013,10 +1013,10 @@ local function OverlayTexture_OnFadeOutFinished(animGroup)
 		end
 	end
 
-	tinsert(lib.overlay.unused, overlay)
+	tinsert(LBP.overlay.unused, overlay)
 end
 
-function lib:CreateOverlay(frame)
+function LBP:CreateOverlay(frame)
 	local overlay = CreateFrame("Frame", nil, frame)
 	overlay:Hide()
 
@@ -1041,30 +1041,30 @@ function lib:CreateOverlay(frame)
 
 	overlay:SetScript("OnShow", Overlay_OnShow)
 
-	lib.callbacks:Fire("OnOverlayCreated", overlay)
+	LBP.callbacks:Fire("OnOverlayCreated", overlay)
 
 	return overlay
 end
 
-function lib:isEnabled()
-	return lib.eventFrame:GetScript("OnEvent") and true or false
+function LBP:isEnabled()
+	return LBP.eventFrame:GetScript("OnEvent") and true or false
 end
 
-function lib:Enable()
-	if lib.isClassSupported and not lib:isEnabled() and not (lib.disableOverlay or lib.disableButtonGlow) then
-		lib.eventFrame:SetScript("OnEvent", OnEvent)
+function LBP:Enable()
+	if LBP.isClassSupported and not LBP:isEnabled() and not (LBP.disableOverlay or LBP.disableButtonGlow) then
+		LBP.eventFrame:SetScript("OnEvent", OnEvent)
 
-		lib.eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-		lib.eventFrame:RegisterEvent("UNIT_AURA")
+		LBP.eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+		LBP.eventFrame:RegisterEvent("UNIT_AURA")
 
-		if lib.ExecuteButtonSpells[lib.playerClass] then
-			lib.eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
+		if LBP.ExecuteButtonSpells[LBP.playerClass] then
+			LBP.eventFrame:RegisterEvent("PLAYER_TARGET_CHANGED")
 		end
 	end
 end
 
-function lib:Disable()
-	lib.eventFrame:SetScript("OnEvent", nil)
-	lib.eventFrame:UnregisterAllEvents()
+function LBP:Disable()
+	LBP.eventFrame:SetScript("OnEvent", nil)
+	LBP.eventFrame:UnregisterAllEvents()
 	twipe(buffs)
 end
